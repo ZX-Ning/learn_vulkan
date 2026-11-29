@@ -5,8 +5,8 @@
 
 #include <stdexcept>
 
-#include "WindowApp.hpp"
-ContextDesc rendererContextDesc(WindowApp& window, bool validation) {
+#include "Window.hpp"
+ContextDesc rendererContextDesc(Window& window, bool validation) {
     ContextDesc desc;
     desc.applicationName = "Learn Vulkan";
     desc.validation = validation;

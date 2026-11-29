@@ -2,8 +2,8 @@
 #define VULKAN_SETUP_HPP
 #include "core/VulkanContext.hpp"
 #include "utils.hpp"
-struct WindowApp;
+struct Window;
 ContextDesc rendererContextDesc(
-    WindowApp& window, bool validation = !IS_RELEASE
+    Window& window, bool validation = !IS_RELEASE
 );
 #endif

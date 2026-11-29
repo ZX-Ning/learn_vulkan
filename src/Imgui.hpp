@@ -9,16 +9,16 @@
 
 #include "utils.hpp"
 
-struct WindowApp;
+struct Window;
 struct AppControls;
 class VulkanContext;
 struct RenderSettings;
 struct Scene;
 union SDL_Event;
 
-struct ImguiApp {
-    ImguiApp(
-        WindowApp& window,
+struct Imgui {
+    Imgui(
+        Window& window,
         const VulkanContext& context,
         vk::Format colorFormat,
         uint32_t frameCount
@@ -33,13 +33,13 @@ struct ImguiApp {
         bool& quit
     );
     bool wantMouse();
-    ~ImguiApp();
-    DISABLE_COPY(ImguiApp)
+    ~Imgui();
+    DISABLE_COPY(Imgui)
 
 private:
-    void initForSdl(WindowApp& windowApp);
+    void initForSdl(Window& windowApp);
     void initImguiForVk(
-        WindowApp& windowApp,
+        Window& windowApp,
         const VulkanContext& context,
         vk::Format format,
         uint32_t frameCount

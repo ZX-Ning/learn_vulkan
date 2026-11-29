@@ -19,7 +19,7 @@ struct WindowDeleter {
 };
 using SDLWindowWrapper = std::unique_ptr<SDL_Window, WindowDeleter>;
 
-struct WindowApp {
+struct Window {
 private:
     SDLWindowWrapper window;
 
@@ -28,13 +28,13 @@ public:
         MAC_OR_WAYLAND,
         WINDOWS_OR_X11,
     } scalingType;
-    explicit WindowApp(int width, int height, std::string_view title);
+    explicit Window(int width, int height, std::string_view title);
 
-    WindowApp(const WindowApp&) = delete;
-    WindowApp& operator=(const WindowApp&) = delete;
-    WindowApp(WindowApp&&) = delete;
-    WindowApp& operator=(WindowApp&&) = delete;
-    ~WindowApp();
+    Window(const Window&) = delete;
+    Window& operator=(const Window&) = delete;
+    Window(Window&&) = delete;
+    Window& operator=(Window&&) = delete;
+    ~Window();
 
     Size2D<int> getWindowSize() const;
     Size2D<int> getFrameSize() const;

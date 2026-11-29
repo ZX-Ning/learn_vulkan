@@ -5,8 +5,8 @@
 #include <memory>
 
 #include "AppControls.hpp"
-#include "ImguiApp.hpp"
-#include "WindowApp.hpp"
+#include "Imgui.hpp"
+#include "Window.hpp"
 #include "core/VulkanContext.hpp"
 #include "renderer/ForwardRenderLayout.hpp"
 #include "renderer/Presenter.hpp"
@@ -16,10 +16,10 @@
 
 struct App {
 private:
-    std::unique_ptr<WindowApp> window;
+    std::unique_ptr<Window> window;
     std::unique_ptr<VulkanContext> context;
     std::unique_ptr<Presenter> presenter;
-    std::unique_ptr<ImguiApp> imgui;
+    std::unique_ptr<Imgui> imgui;
     std::unique_ptr<ForwardRenderLayout> forwardLayout;
     Scene scene;
     std::unique_ptr<Renderer> renderer;
@@ -36,7 +36,10 @@ private:
     void onDraw(float frameTime);
 
 public:
-    explicit App(bool validation = !IS_RELEASE, const std::filesystem::path& modelPath = {});
+    explicit App(
+        bool validation = !IS_RELEASE,
+        const std::filesystem::path& modelPath = {}
+    );
     void run();
 };
 

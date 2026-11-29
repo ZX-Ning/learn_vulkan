@@ -1,4 +1,4 @@
-#include "ImguiApp.hpp"
+#include "Imgui.hpp"
 
 #include <backends/imgui_impl_sdl3.h>
 #include <backends/imgui_impl_vulkan.h>
@@ -9,7 +9,7 @@
 
 #include "AppControls.hpp"
 #include "Consts.hpp"
-#include "WindowApp.hpp"
+#include "Window.hpp"
 #include "core/VulkanContext.hpp"
 #include "renderer/RenderSettings.hpp"
 #include "renderer/Scene.hpp"
@@ -26,8 +26,8 @@ ImGui_ImplVulkan_PipelineInfo pipelineInfo(const vk::Format& format) {
 }
 }  // namespace
 
-void ImguiApp::initImguiForVk(
-    WindowApp& windowApp,
+void Imgui::initImguiForVk(
+    Window& windowApp,
     const VulkanContext& context,
     vk::Format format,
     uint32_t frameCount
@@ -53,7 +53,7 @@ void ImguiApp::initImguiForVk(
     style->WindowPadding = {8, 5};
     style->FramePadding = {3, 2};
     auto [scaleType, scale] = windowApp.getScale();
-    if (scaleType == WindowApp::WINDOWS_OR_X11) {
+    if (scaleType == Window::WINDOWS_OR_X11) {
         style->FontScaleDpi = scale;
         style->ScaleAllSizes(scale);
     }
@@ -102,7 +102,7 @@ void ImguiApp::initImguiForVk(
     colorFormat_ = format;
 }
 
-ImDrawData* ImguiApp::buildFrame(
+ImDrawData* Imgui::buildFrame(
     Scene& scene,
     RenderSettings& settings,
     AppControls& controls,
@@ -201,16 +201,16 @@ ImDrawData* ImguiApp::buildFrame(
     return ImGui::GetDrawData();
 }
 
-bool ImguiApp::wantMouse() {
+bool Imgui::wantMouse() {
     return ImGui::GetIO().WantCaptureMouse;
 }
 
-void ImguiApp::processEvent(const SDL_Event& event) {
+void Imgui::processEvent(const SDL_Event& event) {
     ImGui_ImplSDL3_ProcessEvent(&event);
 }
 
-ImguiApp::ImguiApp(
-    WindowApp& window,
+Imgui::Imgui(
+    Window& window,
     const VulkanContext& context,
     vk::Format colorFormat,
     uint32_t frameCount
@@ -219,7 +219,7 @@ ImguiApp::ImguiApp(
     initImguiForVk(window, context, colorFormat, frameCount);
 }
 
-void ImguiApp::setColorFormat(vk::Format colorFormat) {
+void Imgui::setColorFormat(vk::Format colorFormat) {
     if (colorFormat == colorFormat_) {
         return;
     }
@@ -228,14 +228,14 @@ void ImguiApp::setColorFormat(vk::Format colorFormat) {
     colorFormat_ = colorFormat;
 }
 
-void ImguiApp::initForSdl(WindowApp& windowApp) {
+void Imgui::initForSdl(Window& windowApp) {
     ImGui::CreateContext();
     if (!ImGui_ImplSDL3_InitForVulkan(windowApp.getWindowPtr())) {
         throw std::runtime_error("Failed to init IMGUI for SDL3");
     }
 }
 
-ImguiApp::~ImguiApp() {
+Imgui::~Imgui() {
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();

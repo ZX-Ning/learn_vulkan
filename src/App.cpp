@@ -28,14 +28,14 @@ static const std::unordered_map<int, glm::vec<3, int8_t>> KEY_MOVE{
 };
 
 App::App(bool validation, const std::filesystem::path& modelPath) {
-    window = std::make_unique<WindowApp>(
+    window = std::make_unique<Window>(
         Consts::WIDTH, Consts::HEIGHT, Consts::TITLE
     );
     context = std::make_unique<VulkanContext>(
         rendererContextDesc(*window, validation)
     );
     presenter = std::make_unique<Presenter>(*context, *window->getWindowPtr());
-    imgui = std::make_unique<ImguiApp>(
+    imgui = std::make_unique<Imgui>(
         *window, *context, presenter->colorFormat(), presenter->frameCount()
     );
     forwardLayout = std::make_unique<ForwardRenderLayout>(*context);
