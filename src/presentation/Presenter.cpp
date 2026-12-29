@@ -29,7 +29,9 @@ vk::Extent2D getDrawableExtent(SDL_Window& window) {
 Presenter::Presenter(
     const VulkanContext& context, SDL_Window& window, uint32_t framesInFlight
 )
-    : context_(context), window_(window) {
+    : context_(context),
+      window_(window),
+      commandPool_(context.createCommandPool()) {
     if (framesInFlight == 0) {
         throw std::invalid_argument(
             "Presenter requires at least one frame slot"
@@ -52,19 +54,11 @@ Presenter::Presenter(
         );
     }
 
-    auto commands = context_.device().allocateCommandBuffers(
-        {.commandPool = context_.commandPool(),
-         .level = vk::CommandBufferLevel::ePrimary,
-         .commandBufferCount = framesInFlight}
-    );
     frames_.reserve(framesInFlight);
-    for (auto& cmd : commands) {
+    for (uint32_t i = 0; i < framesInFlight; ++i) {
         frames_.push_back(
-            {std::move(cmd),
-             context_.device().createSemaphore({}),
-             context_.device().createFence(
-                 {.flags = vk::FenceCreateFlagBits::eSignaled}
-             )}
+            {CommandSlot(context_, commandPool_),
+             context_.device().createSemaphore({})}
         );
     }
     recreate(getDrawableExtent(window_));
@@ -125,14 +119,10 @@ DrawResult Presenter::drawImpl(const RecordFn& record, uint64_t timeout) {
     }
 
     auto& slot = frames_[frameIndex_];
-    const auto fenceResult =
-        context_.device().waitForFences(*slot.finished, vk::True, timeout);
-    if (fenceResult == vk::Result::eTimeout) {
+    if (timeout == 0 && !slot.commands.ready()) {
         return DrawResult::NotReady;
     }
-    if (fenceResult != vk::Result::eSuccess) {
-        throw std::runtime_error("Failed to wait for presentation frame fence");
-    }
+    slot.commands.wait();
 
     uint32_t imageIndex;
     try {
@@ -160,10 +150,13 @@ DrawResult Presenter::drawImpl(const RecordFn& record, uint64_t timeout) {
     const vk::SemaphoreSubmitInfo acquireWait{
         .semaphore = *slot.imageAvailable, .stageMask = colorOutput
     };
-    auto& cmd = slot.cmd;
-    try {
-        cmd.reset();
-        cmd.begin({.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit});
+    // Presentation consumes this semaphore independently of the frame-slot
+    // fence.
+    const vk::SemaphoreSubmitInfo presentSignal{
+        .semaphore = *renderFinished_[imageIndex],
+        .stageMask = vk::PipelineStageFlagBits2::eAllCommands
+    };
+    auto recordFrame = [&](vk::raii::CommandBuffer& cmd) {
         // Match the semaphore wait stage to order the layout change after
         // acquire.
         transitionImageLayout(
@@ -196,7 +189,12 @@ DrawResult Presenter::drawImpl(const RecordFn& record, uint64_t timeout) {
             {},
             vk::ImageAspectFlagBits::eColor
         );
-        cmd.end();
+    };
+    try {
+        slot.commands.submit(
+            recordFrame,
+            {.waits = {&acquireWait, 1}, .signals = {&presentSignal, 1}}
+        );
     }
     catch (...) {
         // Consume the acquire semaphore and retire this swapchain on retry.
@@ -207,21 +205,6 @@ DrawResult Presenter::drawImpl(const RecordFn& record, uint64_t timeout) {
         throw;
     }
 
-    const vk::CommandBufferSubmitInfo command{.commandBuffer = *cmd};
-    // Presentation consumes this semaphore independently of the frame-slot
-    // fence.
-    const vk::SemaphoreSubmitInfo presentSignal{
-        .semaphore = *renderFinished_[imageIndex],
-        .stageMask = vk::PipelineStageFlagBits2::eAllCommands
-    };
-    context_.device().resetFences(*slot.finished);
-    context_.queue().submit2(
-        vk::SubmitInfo2{}
-            .setWaitSemaphoreInfos(acquireWait)
-            .setCommandBufferInfos(command)
-            .setSignalSemaphoreInfos(presentSignal),
-        *slot.finished
-    );
     frameIndex_ = (frameIndex_ + 1) % frameCount();
 
     try {

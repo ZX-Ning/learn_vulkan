@@ -9,6 +9,8 @@
 
 struct SDL_Window;
 
+#include "core/Command.hpp"
+
 namespace vkc {
 
 class VulkanContext;
@@ -61,9 +63,8 @@ public:
 
 private:
     struct FrameSlot {
-        vk::raii::CommandBuffer cmd;
+        CommandSlot commands;
         vk::raii::Semaphore imageAvailable;
-        vk::raii::Fence finished;
     };
 
     DrawResult drawImpl(const RecordFn& record, uint64_t timeout);
@@ -72,6 +73,7 @@ private:
     const VulkanContext& context_;
     SDL_Window& window_;
     std::unique_ptr<SwapChain> swapChain_;
+    CommandPool commandPool_;
     std::vector<FrameSlot> frames_;
     std::vector<vk::raii::Semaphore> renderFinished_;
     vk::Extent2D drawableExtent_{};

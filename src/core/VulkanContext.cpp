@@ -185,10 +185,7 @@ VulkanContext::VulkanContext(const ContextDesc& desc) {
     );
     device_ = physicalDevice_.createDevice(info);
     queue_ = device_.getQueue(plan_->queueFamilyIndex, 0);
-    commandPool_ = device_.createCommandPool(
-        {.flags = vk::CommandPoolCreateFlagBits::eResetCommandBuffer,
-         .queueFamilyIndex = plan_->queueFamilyIndex}
-    );
+    immediatePool_.emplace(createCommandPool());
     descriptorPool_ = createDescriptorPool(device_);
     VmaVulkanFunctions functions{};
     functions.vkGetInstanceProcAddr =
@@ -219,15 +216,12 @@ Buffer VulkanContext::createBuffer(const BufferDesc& desc) const {
     return Buffer(allocator(), desc);
 }
 
-void VulkanContext::submitAndWait(
-    const std::function<void(vk::raii::CommandBuffer&)>& record
-) const {
-    auto buffers = device_.allocateCommandBuffers({
-        .commandPool = *commandPool_,
-        .level = vk::CommandBufferLevel::ePrimary,
-        .commandBufferCount = 1,
-    });
-    auto& cmd = buffers.front();
+CommandPool VulkanContext::createCommandPool(vk::CommandPoolCreateFlags flags) const {
+    return CommandPool(*this, flags);
+}
+
+void VulkanContext::submitAndWait(const CommandRecorder& record) const {
+    auto cmd = immediatePool_->allocate();
     cmd.begin({
         .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
     });

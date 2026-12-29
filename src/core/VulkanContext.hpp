@@ -1,8 +1,10 @@
 #ifndef VULKANCONTEXT_HPP
 #define VULKANCONTEXT_HPP
 #include <functional>
+#include <optional>
 
 #include "Buffer.hpp"
+#include "Command.hpp"
 #include "DeviceConfig.hpp"
 #include "VulkanUtils.hpp"
 
@@ -48,7 +50,7 @@ public:
         return queue_;
     }
     const vk::raii::CommandPool& commandPool() const noexcept {
-        return commandPool_;
+        return immediatePool_->pool_;
     }
     const vk::raii::DescriptorPool& descriptorPool() const noexcept {
         return descriptorPool_;
@@ -69,11 +71,14 @@ public:
     // The context must outlive the returned buffer.
     [[nodiscard]] Buffer createBuffer(const BufferDesc& desc) const;
 
+    [[nodiscard]] CommandPool createCommandPool(
+        vk::CommandPoolCreateFlags flags =
+            vk::CommandPoolCreateFlagBits::eResetCommandBuffer
+    ) const;
+
     // Referenced GPU resources survive until return. Queue/pool access must be
     // externally synchronized. A recording exception occurs before submission.
-    void submitAndWait(
-        const std::function<void(vk::raii::CommandBuffer&)>& record
-    ) const;
+    void submitAndWait(const CommandRecorder& record) const;
 
 private:
     vk::raii::Context context_;
@@ -85,7 +90,7 @@ private:
     std::unique_ptr<DevicePlan> plan_;
     vk::raii::Device device_{nullptr};
     vk::raii::Queue queue_{nullptr};
-    vk::raii::CommandPool commandPool_{nullptr};
+    std::optional<CommandPool> immediatePool_;
     vk::raii::DescriptorPool descriptorPool_{nullptr};
     VmaAllocatorWrapper allocator_;
 };

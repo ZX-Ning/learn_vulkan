@@ -160,6 +160,46 @@ See the renderer's presets for sampled sRGB, depth, and floating-point render
 targets. [Image.hpp](../src/core/Image.hpp) · [Texture.hpp](../src/core/Texture.hpp) ·
 [Textures.cpp](../src/renderer/Textures.cpp)
 
+## Command pools and asynchronous submission
+
+Use `ctx.createCommandPool()` for independent recording. The pool uses the
+context's queue family. `pool.allocate()` returns one primary Vulkan-Hpp RAII
+command buffer and `pool.allocate(count)` returns a vector. The context must
+outlive the pool, and the pool must outlive its buffers and slots. Only call
+`pool.reset()` after all work from that pool has finished.
+
+For repeated submissions, enable `DeviceCapability::Synchronization` (included
+in `Rendering`) and keep the default `eResetCommandBuffer` pool flag.
+Each [CommandSlot](../src/core/Command.hpp) reuses one buffer and fence.
+
+```cpp
+auto pool = ctx.createCommandPool();
+vkc::CommandSlot slot(ctx, pool);
+// dst has transfer destination usage and a size divisible by four.
+const vkc::CommandRecorder clear = [&](vk::raii::CommandBuffer& cmd) {
+    cmd.fillBuffer(dst.handle(), 0, dst.size(), 0);
+};
+if (slot.trySubmit(clear)) {
+    // The callback has run. The GPU may still be writing dst.
+    slot.wait();
+}
+```
+
+- `submit(record)` waits for prior use of this slot, records inline and submits.
+  `trySubmit(record)` returns false without calling the recorder if busy.
+  Both propagate recording exceptions and allow retry.
+- `ready()` polls the fence. `wait()` and slot destruction drain pending work.
+  Keep resources, including upload staging, alive through completion. Record
+  barriers for dependent GPU accesses. The slot adds none.
+- The optional second argument, `SubmitDesc`, borrows spans of
+  `vk::SemaphoreSubmitInfo` for waits and signals during submission.
+  [Presenter](../src/presentation/Presenter.cpp) uses a dedicated pool and
+  one slot per frame, with presentation semaphores indexed by swapchain image.
+- Give parallel recording threads separate pools. The context still has one
+  queue. Serialize submissions and presentation on that queue, including calls
+  from `submitAndWait`. To record on workers and submit later on one thread,
+  allocate raw RAII command buffers instead of using slots.
+
 ## Transfers and command recording
 
 `submitAndWait(record)` owns a temporary command buffer and completion fence. The
