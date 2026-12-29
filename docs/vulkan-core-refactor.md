@@ -362,6 +362,25 @@ returning. Drain submitted work before destroying in-use resources, as `App::run
 does on exit. [Presenter.cpp](../src/presentation/Presenter.cpp) ·
 [Renderer.cpp](../src/renderer/Renderer.cpp) · [PostProcessPass.cpp](../src/renderer/PostProcessPass.cpp)
 
+### Poll for a frame
+
+Use `presenter->tryDraw(record)` when the SDL thread has other work to do.
+It checks the frame fence and acquires an image with zero timeout. The usual
+`draw(record)` waits for both. Swapchain recreation still drains the device,
+and `presentKHR` can block in either mode.
+
+Both methods return `vkc::DrawResult`:
+
+- `Submitted` means the queue accepted the commands, even if presentation
+  subsequently reported an out-of-date swapchain. Advance any simulation
+  recorded in this frame exactly once. GPU completion comes later.
+- `NotReady` means the slot or image is busy. Do other work or back off
+  before retrying to avoid a busy loop.
+- `Skipped` means there is no drawable surface or the swapchain is out of date.
+  Keep processing SDL events.
+
+Neither `NotReady` nor `Skipped` calls the recorder or advances the frame slot.
+
 ## Validation
 
 For the supported entry points, use the debug commands above. For a headless

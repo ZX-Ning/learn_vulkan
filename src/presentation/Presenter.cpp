@@ -103,43 +103,55 @@ void Presenter::recreate(vk::Extent2D drawableExtent) {
     drawableExtent_ = drawableExtent;
 }
 
-void Presenter::draw(const std::function<void(const PresentFrame&)>& record) {
+DrawResult Presenter::draw(const RecordFn& record) {
+    return drawImpl(record, UINT64_MAX);
+}
+
+DrawResult Presenter::tryDraw(const RecordFn& record) {
+    return drawImpl(record, 0);
+}
+
+DrawResult Presenter::drawImpl(const RecordFn& record, uint64_t timeout) {
     const auto drawableExtent = getDrawableExtent(window_);
     if (drawableExtent.width == 0 || drawableExtent.height == 0) {
         recreatePending_ = true;
-        return;
+        return DrawResult::Skipped;
     }
     if (recreatePending_ || drawableExtent != drawableExtent_) {
         recreate(drawableExtent);
     }
     if (!*swapChain_->vkSwapChain) {
-        return;
+        return DrawResult::Skipped;
     }
 
     auto& slot = frames_[frameIndex_];
-    if (context_.device().waitForFences(*slot.finished, vk::True, UINT64_MAX) !=
-        vk::Result::eSuccess) {
+    const auto fenceResult =
+        context_.device().waitForFences(*slot.finished, vk::True, timeout);
+    if (fenceResult == vk::Result::eTimeout) {
+        return DrawResult::NotReady;
+    }
+    if (fenceResult != vk::Result::eSuccess) {
         throw std::runtime_error("Failed to wait for presentation frame fence");
     }
 
     uint32_t imageIndex;
     try {
         auto [result, index] = swapChain_->vkSwapChain.acquireNextImage(
-            UINT64_MAX, *slot.imageAvailable, {}
+            timeout, *slot.imageAvailable, {}
         );
         if (result == vk::Result::eErrorOutOfDateKHR) {
             recreatePending_ = true;
-            return;
+            return DrawResult::Skipped;
         }
         if (result == vk::Result::eTimeout || result == vk::Result::eNotReady) {
-            return;
+            return DrawResult::NotReady;
         }
         recreatePending_ = result == vk::Result::eSuboptimalKHR;
         imageIndex = index;
     }
     catch (const vk::OutOfDateKHRError&) {
         recreatePending_ = true;
-        return;
+        return DrawResult::Skipped;
     }
 
     const auto& image = swapChain_->images[imageIndex];
@@ -225,6 +237,7 @@ void Presenter::draw(const std::function<void(const PresentFrame&)>& record) {
     catch (const vk::OutOfDateKHRError&) {
         recreatePending_ = true;
     }
+    return DrawResult::Submitted;
 }
 
 }  // namespace vkc
