@@ -6,6 +6,8 @@
 #include <vector>
 #include <vulkan/vulkan_raii.hpp>
 
+namespace vkc {
+
 struct SpecializationDesc {
     std::span<const vk::SpecializationMapEntry> entries;
     std::span<const uint8_t> data;
@@ -73,5 +75,7 @@ vk::raii::Pipeline createComputePipeline(
     const ComputePipelineDesc& desc,
     vk::Optional<const vk::raii::PipelineCache> cache = nullptr
 );
+
+}  // namespace vkc
 
 #endif

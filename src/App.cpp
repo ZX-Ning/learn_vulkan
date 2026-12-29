@@ -16,7 +16,7 @@
 
 #include "Consts.hpp"
 #include "assets/ModelLoader.hpp"
-#include "VulkanSetup.hpp"
+#include "presentation/VulkanSetup.hpp"
 
 static const std::unordered_map<int, glm::vec<3, int8_t>> KEY_MOVE{
     {SDL_SCANCODE_W, {0, 0, -1}},
@@ -28,13 +28,13 @@ static const std::unordered_map<int, glm::vec<3, int8_t>> KEY_MOVE{
 };
 
 App::App(bool validation, const std::filesystem::path& modelPath) {
-    window = std::make_unique<Window>(
+    window = std::make_unique<vkc::Window>(
         Consts::WIDTH, Consts::HEIGHT, Consts::TITLE
     );
-    context = std::make_unique<VulkanContext>(
-        rendererContextDesc(*window, validation)
+    context = std::make_unique<vkc::VulkanContext>(
+        vkc::rendererContextDesc(*window, validation)
     );
-    presenter = std::make_unique<Presenter>(*context, *window->getWindowPtr());
+    presenter = std::make_unique<vkc::Presenter>(*context, *window->getWindowPtr());
     imgui = std::make_unique<Imgui>(
         *window, *context, presenter->colorFormat(), presenter->frameCount()
     );
@@ -162,7 +162,7 @@ void App::onDraw(float frameTime) {
     if (quit) {
         return;
     }
-    presenter->draw([&](const PresentFrame& frame) {
+    presenter->draw([&](const vkc::PresentFrame& frame) {
         imgui->setColorFormat(frame.colorFormat);
         renderer->recordFrame(frame, scene, renderSettings, drawData);
     });

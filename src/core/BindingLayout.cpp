@@ -6,6 +6,8 @@
 
 #include "Buffer.hpp"
 
+namespace vkc {
+
 BindingLayout::BindingLayout(
     const vk::raii::Device& device,
     std::span<const DescriptorBinding> declarations
@@ -85,7 +87,7 @@ void BindingLayout::updateBufferBindings(
             );
         }
 
-        infos[i] = {
+        infos[i] = vk::DescriptorBufferInfo{
             .buffer = buffer.handle(), .offset = offset, .range = range
         };
         writes.push_back({
@@ -99,3 +101,5 @@ void BindingLayout::updateBufferBindings(
 
     device_.updateDescriptorSets(writes, {});
 }
+
+}  // namespace vkc

@@ -3,9 +3,9 @@
 #include <array>
 
 #include "../Consts.hpp"
-#include "../core/Buffer.hpp"
-#include "../core/RenderPipeline.hpp"
-#include "../core/vertex.hpp"
+#include "core/Buffer.hpp"
+#include "core/RenderPipeline.hpp"
+#include "renderer/vertex.hpp"
 #include "../utils.hpp"
 #include "ForwardShaderData.hpp"
 #include "Model.hpp"
@@ -25,11 +25,11 @@ vk::Viewport makeViewport(vk::Extent2D extent) {
 ForwardPass::ForwardPass(
     const vk::raii::Device& device, const vk::raii::PipelineLayout& layout
 ) : layout_(layout) {
-    const auto shader = decodeSpirv(readFile(Consts::SHADER_SPV_PATH));
+    const auto shader = vkc::decodeSpirv(readFile(Consts::SHADER_SPV_PATH));
     const std::array vertexBindings{ModelVertex::bindingDescription()};
     const auto vertexAttributes = ModelVertex::attributeDescriptions();
-    const std::array colorTargets{ColorTargetDesc{.format = PING_PONG_COLOR_FORMAT}};
-    pipeline_ = createGraphicsPipeline(
+    const std::array colorTargets{vkc::ColorTargetDesc{.format = PING_PONG_COLOR_FORMAT}};
+    pipeline_ = vkc::createGraphicsPipeline(
         device,
         {
             .layout = *layout_,

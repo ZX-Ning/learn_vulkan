@@ -8,6 +8,19 @@ scene and present it through SDL. The windowed application and the standalone
 compute example show the two ways to use the core. [App.cpp](../src/App.cpp) ·
 [ComputeTest.cpp](../src/ComputeTest.cpp)
 
+## Library targets
+
+Both libraries use the `vkc` namespace and C++23. The application owns the
+scene, vertex formats, ImGui integration and render passes.
+
+- For compute or offscreen rendering, include [src/core](../src/core/xmake.lua)
+  in xmake and use `add_deps("vkcore")`. This exports the include path,
+  Vulkan-Hpp, VMA and their required preprocessor definitions.
+- For SDL windows, also include [src/presentation](../src/presentation/xmake.lua)
+  and use `add_deps("vkpresentation")`. This brings in SDL3 and `vkcore`.
+  Include `"presentation/Window.hpp"` and `"presentation/Presenter.hpp"`
+  alongside `"core/VulkanContext.hpp"`.
+
 ## Build and run
 
 Run these commands from the repository root. The regular target uses a C++23
@@ -41,12 +54,12 @@ The baseline is Vulkan 1.3. Core-promoted functionality uses Vulkan 1.1/1.2/1.3
 feature structures rather than requiring the legacy extension names.
 
 ```cpp
-ContextDesc desc;
+vkc::ContextDesc desc;
 desc.validation = true;
 desc.device.queueFlags = vk::QueueFlagBits::eCompute;
-desc.device.requiredCapabilities = {DeviceCapability::Synchronization};
-desc.device.optionalCapabilities = {DeviceCapability::Float16Storage};
-VulkanContext ctx(desc); // No surface, presentation or graphics requirements.
+desc.device.requiredCapabilities = {vkc::DeviceCapability::Synchronization};
+desc.device.optionalCapabilities = {vkc::DeviceCapability::Float16Storage};
+vkc::VulkanContext ctx(desc); // No surface, presentation or graphics requirements.
 ```
 
 - `queryDeviceCapabilities` collects properties, queues, extensions and core features.
@@ -78,7 +91,7 @@ VulkanContext ctx(desc); // No surface, presentation or graphics requirements.
   types. Equal scores keep enumeration order; None picks the first eligible device.
 
   ```cpp
-  desc.gpuPreference = GpuPreference::Integrated;
+  desc.gpuPreference = vkc::GpuPreference::Integrated;
   ```
 
 - Extension adapters supply `check(device, capabilities)` and `enable(chain)`.
@@ -102,7 +115,7 @@ VulkanContext ctx(desc); // No surface, presentation or graphics requirements.
   surface callback, the required swapchain extension and `Rendering` capability.
   It requests one queue family with graphics, compute, and presentation support.
   The callback uses the window during construction. Keep the window alive until
-  the context and its surface are destroyed. [VulkanSetup.cpp](../src/VulkanSetup.cpp)
+  the context and its surface are destroyed. [VulkanSetup.cpp](../src/presentation/VulkanSetup.cpp)
 - Surface format selection belongs to Swapchain; pipeline creation receives its
   color format explicitly. Memory-budget allocation flags are used only when that
   optional extension was enabled.
@@ -132,7 +145,7 @@ auto input = ctx.createBuffer({
     .usage = vk::BufferUsageFlagBits::eStorageBuffer |
              vk::BufferUsageFlagBits::eTransferDst,
 });
-uploadBufferSync(ctx, input, inputBytes);
+vkc::uploadBufferSync(ctx, input, inputBytes);
 ```
 
 `GpuImage` is a move-only VMA image owner with value-owned ImageDesc metadata:
@@ -175,9 +188,9 @@ as transfer write to compute storage read. [Transfer.hpp](../src/core/Transfer.h
 [Transfer.cpp](../src/core/Transfer.cpp)
 
 ```cpp
-UploadBatch batch(ctx.allocator());
+vkc::UploadBatch batch(ctx.allocator());
 ctx.submitAndWait([&](auto& cmd) {
-    batch.upload(cmd, image, pixels, ImageUploadDesc{
+    batch.upload(cmd, image, pixels, vkc::ImageUploadDesc{
         .region = {
             .imageSubresource = {vk::ImageAspectFlagBits::eColor, 0, 0, 1},
             .imageExtent = image.desc().extent
@@ -248,16 +261,16 @@ declare the bindings and prepare the descriptor set as follows.
 constexpr auto storage = vk::DescriptorType::eStorageBuffer;
 constexpr auto compute = vk::ShaderStageFlagBits::eCompute;
 const std::array declarations{
-    DescriptorBinding{0, storage, compute},
-    DescriptorBinding{1, storage, compute},
-    DescriptorBinding{2, storage, compute},
+    vkc::DescriptorBinding{0, storage, compute},
+    vkc::DescriptorBinding{1, storage, compute},
+    vkc::DescriptorBinding{2, storage, compute},
 };
-const BindingLayout bindings(ctx.device(), declarations);
+const vkc::BindingLayout bindings(ctx.device(), declarations);
 const auto set = bindings.allocate(*ctx.descriptorPool());
 const std::array buffers{
-    BufferBinding{0, bufferA},
-    BufferBinding{1, bufferB},
-    BufferBinding{2, bufferC},
+    vkc::BufferBinding{0, bufferA},
+    vkc::BufferBinding{1, bufferB},
+    vkc::BufferBinding{2, bufferC},
 };
 bindings.updateBufferBindings(*set, buffers);
 ```
@@ -323,7 +336,7 @@ auto* drawData = imgui->buildFrame(scene, renderSettings, controls, frameTime, q
 if (quit) {
     return;
 }
-presenter->draw([&](const PresentFrame& frame) {
+presenter->draw([&](const vkc::PresentFrame& frame) {
     imgui->setColorFormat(frame.colorFormat);
     renderer->recordFrame(frame, scene, renderSettings, drawData);
 });
@@ -346,7 +359,7 @@ textures and rewrites their source sets when the extent changes. The post-proces
 and ImGui pipelines update when the color format changes. A callback must end its
 rendering scope and leave the swapchain image in color attachment layout before
 returning. Drain submitted work before destroying in-use resources, as `App::run()`
-does on exit. [Presenter.cpp](../src/renderer/Presenter.cpp) ·
+does on exit. [Presenter.cpp](../src/presentation/Presenter.cpp) ·
 [Renderer.cpp](../src/renderer/Renderer.cpp) · [PostProcessPass.cpp](../src/renderer/PostProcessPass.cpp)
 
 ## Validation
@@ -361,6 +374,5 @@ env -u DISPLAY -u WAYLAND_DISPLAY VK_LAYER_VALIDATE_SYNC=1 xmake run learn_vulka
 For a windowed smoke check, launch the default scene, resize the window, and
 close it. Check the validation diagnostics in the terminal. Optional integration
 targets are loaded only when `test/xmake.lua` exists and `--tests=y` is configured.
-`core_tests` also needs `glslangValidator`. The local `presentation_tests` fixture
-still uses the old `WindowApp` name after the rename to `Window`, so use the
-default application for the windowed check with this checkout.
+`core_tests` also needs `glslangValidator`. Run `xmake run presentation_tests`
+with a working SDL display to check presentation and resize handling.

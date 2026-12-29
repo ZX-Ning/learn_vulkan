@@ -3,7 +3,9 @@
 
 #include <vulkan/vulkan_raii.hpp>
 
+namespace vkc {
 class Buffer;
+}  // namespace vkc
 struct RGBAColor;
 struct Scene;
 
@@ -13,7 +15,7 @@ struct ForwardPassContext {
     vk::ImageView depthView;
     vk::Extent2D extent;
     vk::DescriptorSet sceneSet;
-    Buffer& sceneUniform;
+    vkc::Buffer& sceneUniform;
     const Scene& scene;
     const RGBAColor& clearColor;
 };

@@ -4,6 +4,8 @@
 
 #include <vulkan/vulkan_raii.hpp>
 
+namespace vkc {
+
 struct ImageDesc {
     vk::ImageCreateFlags flags{};
     vk::ImageType type = vk::ImageType::e2D;
@@ -41,4 +43,7 @@ private:
 };
 vk::raii::ImageView createImageView(const vk::raii::Device& device, const GpuImage& image, vk::ImageViewCreateInfo info);
 // Samplers use vk::raii::Sampler directly and may be shared across images.
+
+}  // namespace vkc
+
 #endif

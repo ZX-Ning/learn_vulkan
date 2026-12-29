@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <utility>
 
+namespace vkc {
+
 GpuImage::GpuImage(VmaAllocator allocator, const ImageDesc& desc)
     : allocator_(allocator), desc_(desc) {
     if (!allocator || !desc.extent.width || !desc.extent.height ||
@@ -105,3 +107,5 @@ vk::raii::ImageView createImageView(
     }
     return device.createImageView(info);
 }
+
+}  // namespace vkc

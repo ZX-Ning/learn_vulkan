@@ -4,6 +4,8 @@
 #include <cstring>
 #include <stdexcept>
 
+namespace vkc {
+
 namespace {
 void validateSpirv(std::span<const uint32_t> words) {
     if (words.size() < 5 || words[0] != 0x07230203) {
@@ -141,3 +143,5 @@ vk::raii::Pipeline createComputePipeline(
         }
     );
 }
+
+}  // namespace vkc

@@ -6,9 +6,12 @@
 #include <stdexcept>
 
 #include "Window.hpp"
+
+namespace vkc {
+
 ContextDesc rendererContextDesc(Window& window, bool validation) {
     ContextDesc desc;
-    desc.applicationName = "Learn Vulkan";
+    desc.applicationName = SDL_GetWindowTitle(window.getWindowPtr());
     desc.validation = validation;
     Uint32 count = 0;
     auto extensions = SDL_Vulkan_GetInstanceExtensions(&count);
@@ -31,3 +34,5 @@ ContextDesc rendererContextDesc(Window& window, bool validation) {
     };
     return desc;
 }
+
+}  // namespace vkc

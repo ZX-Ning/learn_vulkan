@@ -4,6 +4,8 @@
 #include <vector>
 #include <vulkan/vulkan_raii.hpp>
 
+namespace vkc {
+
 class VulkanContext;
 
 struct SurfaceImage {
@@ -23,5 +25,7 @@ struct SwapChain {
         vk::SwapchainKHR oldSwapchain = {}
     );
 };
+
+}  // namespace vkc
 
 #endif  // SWAPCHAIN_HPP

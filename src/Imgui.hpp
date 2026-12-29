@@ -9,17 +9,20 @@
 
 #include "utils.hpp"
 
+namespace vkc {
 struct Window;
-struct AppControls;
 class VulkanContext;
+}  // namespace vkc
+
+struct AppControls;
 struct RenderSettings;
 struct Scene;
 union SDL_Event;
 
 struct Imgui {
     Imgui(
-        Window& window,
-        const VulkanContext& context,
+        vkc::Window& window,
+        const vkc::VulkanContext& context,
         vk::Format colorFormat,
         uint32_t frameCount
     );
@@ -37,10 +40,10 @@ struct Imgui {
     DISABLE_COPY(Imgui)
 
 private:
-    void initForSdl(Window& windowApp);
+    void initForSdl(vkc::Window& windowApp);
     void initImguiForVk(
-        Window& windowApp,
-        const VulkanContext& context,
+        vkc::Window& windowApp,
+        const vkc::VulkanContext& context,
         vk::Format format,
         uint32_t frameCount
     );

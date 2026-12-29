@@ -7,6 +7,8 @@
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_raii.hpp>
 
+namespace vkc {
+
 struct AllocatorDeleter {
     void operator()(VmaAllocator* ptr) const noexcept {
         if (ptr) {
@@ -87,5 +89,7 @@ inline void transitionImageLayout(
         }
     );
 }
+
+}  // namespace vkc
 
 #endif  // VULKANUTILS_HPP

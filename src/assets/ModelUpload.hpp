@@ -6,8 +6,10 @@
 #include <vector>
 #include <vulkan/vulkan_raii.hpp>
 
+namespace vkc {
 class UploadBatch;
 class VulkanContext;
+}  // namespace vkc
 struct Material;
 struct Mesh;
 struct ModelVertex;
@@ -15,17 +17,17 @@ struct ModelVertex;
 namespace model_upload {
 
 Mesh uploadMesh(
-    const VulkanContext& context,
+    const vkc::VulkanContext& context,
     vk::raii::CommandBuffer& cmd,
-    UploadBatch& uploads,
+    vkc::UploadBatch& uploads,
     const std::vector<ModelVertex>& vertices,
     const std::vector<uint32_t>& indices
 );
 
 Material uploadMaterial(
-    const VulkanContext& context,
+    const vkc::VulkanContext& context,
     vk::raii::CommandBuffer& cmd,
-    UploadBatch& uploads,
+    vkc::UploadBatch& uploads,
     vk::DescriptorSetLayout materialSetLayout,
     vk::Extent3D extent,
     std::span<const uint8_t> pixels

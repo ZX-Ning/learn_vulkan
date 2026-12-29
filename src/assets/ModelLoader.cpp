@@ -5,8 +5,8 @@
 
 #include "../Consts.hpp"
 #include "../CubeMesh.hpp"
-#include "../core/Transfer.hpp"
-#include "../core/VulkanContext.hpp"
+#include "core/Transfer.hpp"
+#include "core/VulkanContext.hpp"
 #include "../renderer/Textures.hpp"
 #include "../utils.hpp"
 #include "ImageLoader.hpp"
@@ -15,20 +15,20 @@
 namespace model_upload {
 
 Mesh uploadMesh(
-    const VulkanContext& context,
+    const vkc::VulkanContext& context,
     vk::raii::CommandBuffer& cmd,
-    UploadBatch& uploads,
+    vkc::UploadBatch& uploads,
     const std::vector<ModelVertex>& vertices,
     const std::vector<uint32_t>& indices
 ) {
-    auto vertBuf = std::make_shared<Buffer>(
+    auto vertBuf = std::make_shared<vkc::Buffer>(
         context.createBuffer({
             .size = getVectorSize(vertices),
             .usage = vk::BufferUsageFlagBits::eVertexBuffer |
                      vk::BufferUsageFlagBits::eTransferDst
         })
     );
-    auto indexBuf = std::make_shared<Buffer>(
+    auto indexBuf = std::make_shared<vkc::Buffer>(
         context.createBuffer({
             .size = getVectorSize(indices),
             .usage = vk::BufferUsageFlagBits::eIndexBuffer |
@@ -53,9 +53,9 @@ Mesh uploadMesh(
 }
 
 Material uploadMaterial(
-    const VulkanContext& context,
+    const vkc::VulkanContext& context,
     vk::raii::CommandBuffer& cmd,
-    UploadBatch& uploads,
+    vkc::UploadBatch& uploads,
     vk::DescriptorSetLayout materialSetLayout,
     vk::Extent3D extent,
     std::span<const uint8_t> pixels
@@ -109,7 +109,7 @@ Material uploadMaterial(
 }  // namespace model_upload
 
 Model ModelLoader::loadSimpleCubeModel(
-    const VulkanContext& context, vk::DescriptorSetLayout materialSetLayout
+    const vkc::VulkanContext& context, vk::DescriptorSetLayout materialSetLayout
 ) {
     const auto image = Image::readImage(readFile(Consts::DOG_TEXTURE_PATH));
     const std::array faceNormals{
@@ -136,7 +136,7 @@ Model ModelLoader::loadSimpleCubeModel(
         indices.insert(indices.end(), {triangle.x, triangle.y, triangle.z});
     }
     Model model;
-    UploadBatch uploads(context.allocator());
+    vkc::UploadBatch uploads(context.allocator());
     context.submitAndWait([&](vk::raii::CommandBuffer& cmd) {
         model.primitives.push_back({
             .mesh = model_upload::uploadMesh(

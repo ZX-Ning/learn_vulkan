@@ -4,6 +4,8 @@
 #include <print>
 #include <stdexcept>
 
+namespace vkc {
+
 namespace {
 std::vector<const char*> pointers(const std::vector<std::string>& names) {
     std::vector<const char*> result;
@@ -238,3 +240,5 @@ void VulkanContext::submitAndWait(
         throw std::runtime_error("Failed to wait for command submission");
     }
 }
+
+}  // namespace vkc

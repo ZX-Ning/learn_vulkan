@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <stdexcept>
 
-#include "VulkanContext.hpp"
+#include "core/VulkanContext.hpp"
+
+namespace vkc {
 
 namespace {
 vk::SurfaceFormatKHR chooseSwapSurfaceFormat(const std::vector<vk::SurfaceFormatKHR>& formats) {
@@ -107,3 +109,5 @@ SwapChain::SwapChain(
         images.push_back({image, context.device().createImageView(imageViewCreateInfo)});
     }
 }
+
+}  // namespace vkc

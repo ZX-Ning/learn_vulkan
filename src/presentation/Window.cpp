@@ -11,6 +11,8 @@
 #include <tuple>
 #include <vulkan/vulkan_raii.hpp>
 
+namespace vkc {
+
 void WindowDeleter::operator()(SDL_Window* window) const noexcept {
     if (window) {
         SDL_DestroyWindow(window);
@@ -44,14 +46,14 @@ Window::Window(int width, int height, std::string_view title) {
 
 Window::~Window() = default;
 
-Size2D<int> Window::getWindowSize() const {
+WindowSize Window::getWindowSize() const {
     int width = 0;
     int height = 0;
     SDL_GetWindowSize(window.get(), &width, &height);
     return {width, height};
 };
 
-Size2D<int> Window::getFrameSize() const {
+WindowSize Window::getFrameSize() const {
     int width = 0;
     int height = 0;
     SDL_GetWindowSizeInPixels(window.get(), &width, &height);
@@ -99,3 +101,5 @@ int Window::getKeyState(int key) {
     }
     return keys[key] ? 1 : 0;
 }
+
+}  // namespace vkc

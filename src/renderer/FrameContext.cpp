@@ -3,26 +3,26 @@
 #include <array>
 #include <utility>
 
-#include "../core/Buffer.hpp"
-#include "../core/Texture.hpp"
+#include "core/Buffer.hpp"
+#include "core/Texture.hpp"
 #include "Textures.hpp"
-#include "../core/VulkanContext.hpp"
-#include "../core/VulkanUtils.hpp"
+#include "core/VulkanContext.hpp"
+#include "core/VulkanUtils.hpp"
 #include "ForwardShaderData.hpp"
 
 FrameContext::FrameContext(
-    const VulkanContext& ctx,
+    const vkc::VulkanContext& ctx,
     vk::raii::DescriptorSet&& sceneSet,
     vk::raii::DescriptorSet&& postSet,
     vk::Extent2D extent
 )
     : sceneDescriptorSet(std::move(sceneSet)),
       postSourceSet(std::move(postSet)) {
-    sceneUniformBuf = std::make_shared<Buffer>(
+    sceneUniformBuf = std::make_shared<vkc::Buffer>(
         ctx.createBuffer({
             .size = sizeof(DefaultSceneUBO),
             .usage = vk::BufferUsageFlagBits::eUniformBuffer,
-            .memory = MemoryAccess::Upload,
+            .memory = vkc::MemoryAccess::Upload,
         })
     );
     recreateTextures(ctx, extent);
@@ -45,7 +45,7 @@ FrameContext::FrameContext(
     ctx.device().updateDescriptorSets(descriptorWrites, {});
 }
 
-void FrameContext::recreateTextures(const VulkanContext& ctx, vk::Extent2D extent) {
+void FrameContext::recreateTextures(const vkc::VulkanContext& ctx, vk::Extent2D extent) {
     const vk::Extent3D imageExtent{extent.width, extent.height, 1};
     auto depth = createDepthTexture(ctx, imageExtent);
     auto color = createPingPongTexture(ctx, imageExtent);
@@ -68,7 +68,7 @@ void FrameContext::recreateTextures(const VulkanContext& ctx, vk::Extent2D exten
 }
 
 void FrameContext::transitionDepthToAttachment(vk::raii::CommandBuffer& cmd) {
-    transitionImageLayout(
+    vkc::transitionImageLayout(
         cmd,
         depthTexture->image().handle(),
         vk::ImageLayout::eUndefined,
@@ -84,7 +84,7 @@ void FrameContext::transitionDepthToAttachment(vk::raii::CommandBuffer& cmd) {
 }
 
 std::vector<FrameContext> FrameContext::createFrameInFlights(
-    const VulkanContext& ctx,
+    const vkc::VulkanContext& ctx,
     uint32_t frameCount,
     vk::Extent2D extent,
     vk::DescriptorSetLayout sceneSetLayout,

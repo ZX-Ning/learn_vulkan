@@ -2,6 +2,8 @@
 #define TEXTURE_HPP
 #include "Image.hpp"
 
+namespace vkc {
+
 // Optional convenience composition. Declaration order ensures views are destroyed
 // before the image, including during exception unwinding.
 class Texture {
@@ -26,4 +28,7 @@ private:
     vk::raii::ImageView view_;
     vk::raii::Sampler sampler_;
 };
+
+}  // namespace vkc
+
 #endif

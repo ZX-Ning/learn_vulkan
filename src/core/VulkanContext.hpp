@@ -6,6 +6,8 @@
 #include "DeviceConfig.hpp"
 #include "VulkanUtils.hpp"
 
+namespace vkc {
+
 enum class GpuPreference { None, Discrete, Integrated };
 
 struct ContextDesc {
@@ -87,4 +89,7 @@ private:
     vk::raii::DescriptorPool descriptorPool_{nullptr};
     VmaAllocatorWrapper allocator_;
 };
+
+}  // namespace vkc
+
 #endif

@@ -5,7 +5,7 @@
 #include <array>
 
 #include "../Consts.hpp"
-#include "../core/RenderPipeline.hpp"
+#include "core/RenderPipeline.hpp"
 #include "../utils.hpp"
 
 PostProcessPass::PostProcessPass(const vk::raii::Device& device) {
@@ -40,9 +40,9 @@ void PostProcessPass::setColorFormat(
     if (format == colorFormat_) {
         return;
     }
-    const auto spirv = decodeSpirv(readFile(Consts::SHADER_POST_SPV_PATH));
-    const std::array targets{ColorTargetDesc{.format = format}};
-    pipeline_ = createGraphicsPipeline(
+    const auto spirv = vkc::decodeSpirv(readFile(Consts::SHADER_POST_SPV_PATH));
+    const std::array targets{vkc::ColorTargetDesc{.format = format}};
+    pipeline_ = vkc::createGraphicsPipeline(
         device,
         {
             .layout = *layout_,

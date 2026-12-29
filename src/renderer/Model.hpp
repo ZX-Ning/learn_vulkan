@@ -5,18 +5,20 @@
 #include <vector>
 #include <vulkan/vulkan_raii.hpp>
 
-#include "../core/Buffer.hpp"
+#include "core/Buffer.hpp"
 
+namespace vkc {
 class Texture;
+}  // namespace vkc
 
 struct Mesh {
-    std::shared_ptr<Buffer> vertexBuffer;
-    std::shared_ptr<Buffer> indexBuffer;
+    std::shared_ptr<vkc::Buffer> vertexBuffer;
+    std::shared_ptr<vkc::Buffer> indexBuffer;
     uint32_t indexCount;
 };
 
 struct Material {
-    std::shared_ptr<Texture> texture;
+    std::shared_ptr<vkc::Texture> texture;
     std::shared_ptr<vk::raii::DescriptorSet> descriptorSet;
 };
 

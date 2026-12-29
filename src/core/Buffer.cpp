@@ -4,6 +4,8 @@
 #include <stdexcept>
 #include <utility>
 
+namespace vkc {
+
 namespace {
 void checkVma(VkResult result, const char* operation) {
     if (result != VK_SUCCESS) {
@@ -134,3 +136,5 @@ void Buffer::read(std::span<uint8_t> data, vk::DeviceSize offset) const {
         data.size_bytes()
     );
 }
+
+}  // namespace vkc

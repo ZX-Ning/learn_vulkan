@@ -2,11 +2,11 @@
 
 #include <array>
 
-#include "../core/Texture.hpp"
+#include "core/Texture.hpp"
 #include "ForwardShaderData.hpp"
-#include "../core/VulkanContext.hpp"
+#include "core/VulkanContext.hpp"
 
-ForwardRenderLayout::ForwardRenderLayout(const VulkanContext& context) {
+ForwardRenderLayout::ForwardRenderLayout(const vkc::VulkanContext& context) {
     sceneSetLayout = vk::raii::DescriptorSetLayout(
         context.device(),
         vk::DescriptorSetLayoutCreateInfo{

@@ -1,5 +1,5 @@
-#ifndef WINDOWAPP_HPP
-#define WINDOWAPP_HPP
+#ifndef VKC_WINDOW_HPP
+#define VKC_WINDOW_HPP
 
 #include <SDL3/SDL_video.h>
 
@@ -7,12 +7,17 @@
 #include <string_view>
 #include <tuple>
 
-#include "utils.hpp"
-
 namespace vk::raii {
 class SurfaceKHR;
 class Instance;
 }  // namespace vk::raii
+
+namespace vkc {
+
+struct WindowSize {
+    int width;
+    int height;
+};
 
 struct WindowDeleter {
     void operator()(SDL_Window* window) const noexcept;
@@ -36,12 +41,14 @@ public:
     Window& operator=(Window&&) = delete;
     ~Window();
 
-    Size2D<int> getWindowSize() const;
-    Size2D<int> getFrameSize() const;
+    WindowSize getWindowSize() const;
+    WindowSize getFrameSize() const;
     SDL_Window* getWindowPtr();
     vk::raii::SurfaceKHR createSurface(const vk::raii::Instance& instance);
     std::tuple<ScalingType, float> getScale();
     int getKeyState(int key);
 };
 
-#endif  // WINDOWAPP_HPP
+}  // namespace vkc
+
+#endif  // VKC_WINDOW_HPP

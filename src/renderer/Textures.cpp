@@ -1,9 +1,9 @@
 #include "Textures.hpp"
 
-#include "../core/VulkanContext.hpp"
+#include "core/VulkanContext.hpp"
 namespace {
-Texture texture(
-    const VulkanContext& ctx,
+vkc::Texture texture(
+    const vkc::VulkanContext& ctx,
     const vk::Extent3D& extent,
     vk::Format format,
     vk::ImageUsageFlags usage,
@@ -11,10 +11,10 @@ Texture texture(
     bool sampled,
     vk::SamplerAddressMode address = vk::SamplerAddressMode::eClampToEdge
 ) {
-    GpuImage image(
+    vkc::GpuImage image(
         ctx.allocator(), {.format = format, .extent = extent, .usage = usage}
     );
-    auto view = createImageView(
+    auto view = vkc::createImageView(
         ctx.device(),
         image,
         {
@@ -37,14 +37,14 @@ Texture texture(
             .addressModeW = address,
         });
     }
-    return Texture(std::move(image), std::move(view), std::move(sampler));
+    return vkc::Texture(std::move(image), std::move(view), std::move(sampler));
 }
 }  // namespace
 
-std::shared_ptr<Texture> createDefaultTexture(
-    const VulkanContext& ctx, const vk::Extent3D& extent
+std::shared_ptr<vkc::Texture> createDefaultTexture(
+    const vkc::VulkanContext& ctx, const vk::Extent3D& extent
 ) {
-    return std::make_shared<Texture>(texture(
+    return std::make_shared<vkc::Texture>(texture(
         ctx,
         extent,
         vk::Format::eR8G8B8A8Srgb,
@@ -54,10 +54,10 @@ std::shared_ptr<Texture> createDefaultTexture(
         vk::SamplerAddressMode::eRepeat
     ));
 }
-std::unique_ptr<Texture> createDepthTexture(
-    const VulkanContext& ctx, const vk::Extent3D& extent
+std::unique_ptr<vkc::Texture> createDepthTexture(
+    const vkc::VulkanContext& ctx, const vk::Extent3D& extent
 ) {
-    return std::make_unique<Texture>(texture(
+    return std::make_unique<vkc::Texture>(texture(
         ctx,
         extent,
         SCENE_DEPTH_FORMAT,
@@ -66,10 +66,10 @@ std::unique_ptr<Texture> createDepthTexture(
         false
     ));
 }
-std::unique_ptr<Texture> createPingPongTexture(
-    const VulkanContext& ctx, const vk::Extent3D& extent
+std::unique_ptr<vkc::Texture> createPingPongTexture(
+    const vkc::VulkanContext& ctx, const vk::Extent3D& extent
 ) {
-    return std::make_unique<Texture>(texture(
+    return std::make_unique<vkc::Texture>(texture(
         ctx,
         extent,
         PING_PONG_COLOR_FORMAT,

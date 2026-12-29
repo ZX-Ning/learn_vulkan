@@ -5,6 +5,8 @@
 
 #include "VulkanContext.hpp"
 
+namespace vkc {
+
 namespace {
 void checkTransfer(
     const Buffer& buffer,
@@ -342,3 +344,5 @@ void uploadImageSync(
     UploadBatch batch(ctx.allocator());
     ctx.submitAndWait([&](auto& cmd) { batch.upload(cmd, dst, data, desc); });
 }
+
+}  // namespace vkc

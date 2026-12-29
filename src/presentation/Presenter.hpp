@@ -7,8 +7,11 @@
 #include <vector>
 #include <vulkan/vulkan_raii.hpp>
 
-class VulkanContext;
 struct SDL_Window;
+
+namespace vkc {
+
+class VulkanContext;
 struct SwapChain;
 
 struct PresentFrame {
@@ -61,5 +64,7 @@ private:
     uint32_t frameIndex_ = 0;
     bool recreatePending_ = false;
 };
+
+}  // namespace vkc
 
 #endif  // PRESENTER_HPP

@@ -9,7 +9,7 @@
 
 #include "AppControls.hpp"
 #include "Consts.hpp"
-#include "Window.hpp"
+#include "presentation/Window.hpp"
 #include "core/VulkanContext.hpp"
 #include "renderer/RenderSettings.hpp"
 #include "renderer/Scene.hpp"
@@ -27,8 +27,8 @@ ImGui_ImplVulkan_PipelineInfo pipelineInfo(const vk::Format& format) {
 }  // namespace
 
 void Imgui::initImguiForVk(
-    Window& windowApp,
-    const VulkanContext& context,
+    vkc::Window& windowApp,
+    const vkc::VulkanContext& context,
     vk::Format format,
     uint32_t frameCount
 ) {
@@ -53,7 +53,7 @@ void Imgui::initImguiForVk(
     style->WindowPadding = {8, 5};
     style->FramePadding = {3, 2};
     auto [scaleType, scale] = windowApp.getScale();
-    if (scaleType == Window::WINDOWS_OR_X11) {
+    if (scaleType == vkc::Window::WINDOWS_OR_X11) {
         style->FontScaleDpi = scale;
         style->ScaleAllSizes(scale);
     }
@@ -210,8 +210,8 @@ void Imgui::processEvent(const SDL_Event& event) {
 }
 
 Imgui::Imgui(
-    Window& window,
-    const VulkanContext& context,
+    vkc::Window& window,
+    const vkc::VulkanContext& context,
     vk::Format colorFormat,
     uint32_t frameCount
 ) {
@@ -228,7 +228,7 @@ void Imgui::setColorFormat(vk::Format colorFormat) {
     colorFormat_ = colorFormat;
 }
 
-void Imgui::initForSdl(Window& windowApp) {
+void Imgui::initForSdl(vkc::Window& windowApp) {
     ImGui::CreateContext();
     if (!ImGui_ImplSDL3_InitForVulkan(windowApp.getWindowPtr())) {
         throw std::runtime_error("Failed to init IMGUI for SDL3");

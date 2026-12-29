@@ -6,9 +6,11 @@
 #include <stdexcept>
 #include <utility>
 
-#include "../core/Swapchain.hpp"
-#include "../core/VulkanContext.hpp"
-#include "../core/VulkanUtils.hpp"
+#include "Swapchain.hpp"
+#include "core/VulkanContext.hpp"
+#include "core/VulkanUtils.hpp"
+
+namespace vkc {
 
 namespace {
 vk::Extent2D getDrawableExtent(SDL_Window& window) {
@@ -224,3 +226,5 @@ void Presenter::draw(const std::function<void(const PresentFrame&)>& record) {
         recreatePending_ = true;
     }
 }
+
+}  // namespace vkc

@@ -42,20 +42,6 @@ inline std::vector<uint8_t> readFile(const std::string& filePath) {
     return buffer;
 }
 
-template <class T = int>
-struct Size2D {
-    static_assert(std::is_integral_v<T>);
-    T width;
-    T height;
-    template <class U>
-    operator Size2D<U>() {
-        return {
-            static_cast<U>(this->width),
-            static_cast<U>(this->height)
-        };
-    }
-};
-
 struct RGBAColor : public std::array<float, 4> {
     float* getRaw() {
         return this->data();

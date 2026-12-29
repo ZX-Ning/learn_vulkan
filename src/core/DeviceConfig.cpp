@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <stdexcept>
 
+namespace vkc {
+
 namespace {
 // One mapping serves support queries and feature-chain creation. Unsupported
 // bundles never reach creation, so no subset of an optional bundle is enabled.
@@ -216,3 +218,5 @@ DeviceResolution resolveDevice(
     }
     return plan;
 }
+
+}  // namespace vkc

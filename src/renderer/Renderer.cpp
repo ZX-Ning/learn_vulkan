@@ -1,13 +1,13 @@
 #include "Renderer.hpp"
 
-#include "../core/Transfer.hpp"
-#include "../core/VulkanContext.hpp"
+#include "core/Transfer.hpp"
+#include "core/VulkanContext.hpp"
 #include "ForwardRenderLayout.hpp"
-#include "Presenter.hpp"
+#include "presentation/Presenter.hpp"
 #include "RenderSettings.hpp"
 
 Renderer::Renderer(
-    const VulkanContext& context,
+    const vkc::VulkanContext& context,
     const ForwardRenderLayout& layout,
     uint32_t frameCount
 )
@@ -18,7 +18,7 @@ Renderer::Renderer(
       postProcessPass_(context.device()) {}
 
 void Renderer::recordFrame(
-    const PresentFrame& frame,
+    const vkc::PresentFrame& frame,
     const Scene& scene,
     const RenderSettings& settings,
     ImDrawData* drawData
@@ -34,7 +34,7 @@ void Renderer::recordFrame(
         );
     }
     else if (resourceExtent_ != frame.extent) {
-        // Presenter drains the old frames before recreating the swapchain.
+        // vkc::Presenter drains the old frames before recreating the swapchain.
         for (auto& resources : frames_) {
             resources.recreateTextures(context_, frame.extent);
         }
@@ -48,18 +48,18 @@ void Renderer::recordFrame(
         .levelCount = 1,
         .layerCount = 1,
     };
-    constexpr ImageAccess colorAttachment{
+    constexpr vkc::ImageAccess colorAttachment{
         vk::ImageLayout::eColorAttachmentOptimal,
         vk::PipelineStageFlagBits2::eColorAttachmentOutput,
         vk::AccessFlagBits2::eColorAttachmentWrite,
     };
-    constexpr ImageAccess fragmentSampled{
+    constexpr vkc::ImageAccess fragmentSampled{
         vk::ImageLayout::eShaderReadOnlyOptimal,
         vk::PipelineStageFlagBits2::eFragmentShader,
         vk::AccessFlagBits2::eShaderSampledRead,
     };
     // The frame slot is idle. The forward pass clears the previous contents.
-    imageBarrier(
+    vkc::imageBarrier(
         frame.cmd, sceneColor.image(), colorRange, {}, colorAttachment
     );
     resources.transitionDepthToAttachment(frame.cmd);
@@ -73,7 +73,7 @@ void Renderer::recordFrame(
         .scene = scene,
         .clearColor = settings.clearColor,
     });
-    imageBarrier(
+    vkc::imageBarrier(
         frame.cmd,
         sceneColor.image(),
         colorRange,

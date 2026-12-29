@@ -6,6 +6,8 @@
 #include <vector>
 #include <vulkan/vulkan_raii.hpp>
 
+namespace vkc {
+
 class Buffer;
 
 struct DescriptorBinding {
@@ -49,5 +51,7 @@ private:
     std::vector<DescriptorBinding> declarations_;
     vk::raii::DescriptorSetLayout layout_{nullptr};
 };
+
+}  // namespace vkc
 
 #endif

@@ -6,6 +6,8 @@
 #include <vector>
 #include <vulkan/vulkan_raii.hpp>
 
+namespace vkc {
+
 // Application-level capability bundles. Every feature in a bundle must be
 // supported; optional bundles are enabled completely or left disabled.
 enum class DeviceCapability {
@@ -85,4 +87,7 @@ DeviceResolution resolveDevice(
     const DeviceRequirements& requirements,
     vk::SurfaceKHR surface = {}
 );
+
+}  // namespace vkc
+
 #endif

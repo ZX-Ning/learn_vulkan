@@ -6,6 +6,8 @@
 #include "Buffer.hpp"
 #include "Image.hpp"
 
+namespace vkc {
+
 class VulkanContext;
 
 struct ImageAccess {
@@ -86,4 +88,7 @@ void uploadImageSync(
     std::span<const uint8_t> data,
     const ImageUploadDesc& desc
 );
+
+}  // namespace vkc
+
 #endif

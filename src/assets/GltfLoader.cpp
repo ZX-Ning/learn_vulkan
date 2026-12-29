@@ -10,9 +10,9 @@
 #include <utility>
 #include <variant>
 
-#include "../core/Transfer.hpp"
-#include "../core/VulkanContext.hpp"
-#include "../core/vertex.hpp"
+#include "core/Transfer.hpp"
+#include "core/VulkanContext.hpp"
+#include "renderer/vertex.hpp"
 #include "ImageLoader.hpp"
 #include "ModelLoader.hpp"
 #include "ModelUpload.hpp"
@@ -266,9 +266,9 @@ std::vector<GltfPrimitiveInstance> collectPrimitives(
 }
 
 const Material& getOrUploadGltfMaterial(
-    const VulkanContext& context,
+    const vkc::VulkanContext& context,
     vk::raii::CommandBuffer& cmd,
-    UploadBatch& uploads,
+    vkc::UploadBatch& uploads,
     vk::DescriptorSetLayout materialSetLayout,
     const fastgltf::Asset& asset,
     const fastgltf::PBRData& pbr,
@@ -316,7 +316,7 @@ const Material& getOrUploadGltfMaterial(
 }  // namespace
 
 Model ModelLoader::loadGltfModel(
-    const VulkanContext& context,
+    const vkc::VulkanContext& context,
     vk::DescriptorSetLayout materialSetLayout,
     const std::filesystem::path& path
 ) {
@@ -370,7 +370,7 @@ Model ModelLoader::loadGltfModel(
 
     Model model;
     model.primitives.reserve(primitives.size());
-    UploadBatch uploads(context.allocator());
+    vkc::UploadBatch uploads(context.allocator());
     std::vector<Material> materials(asset.images.size() + 1);
     const fastgltf::PBRData defaultPbr;
     context.submitAndWait([&](vk::raii::CommandBuffer& cmd) {

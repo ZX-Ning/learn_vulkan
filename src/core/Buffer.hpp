@@ -8,6 +8,8 @@
 #include <span>
 #include <vulkan/vulkan_raii.hpp>
 
+namespace vkc {
+
 // This selects a memory access policy, independently of Vulkan buffer usage.
 enum class MemoryAccess { Device, Upload, Readback };
 
@@ -55,5 +57,7 @@ private:
     void* mapped_ = nullptr;
     BufferDesc desc_{};
 };
+
+}  // namespace vkc
 
 #endif

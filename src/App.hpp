@@ -5,20 +5,21 @@
 #include <memory>
 
 #include "AppControls.hpp"
+#include "utils.hpp"
 #include "Imgui.hpp"
-#include "Window.hpp"
+#include "presentation/Window.hpp"
 #include "core/VulkanContext.hpp"
 #include "renderer/ForwardRenderLayout.hpp"
-#include "renderer/Presenter.hpp"
+#include "presentation/Presenter.hpp"
 #include "renderer/RenderSettings.hpp"
 #include "renderer/Renderer.hpp"
 #include "renderer/Scene.hpp"
 
 struct App {
 private:
-    std::unique_ptr<Window> window;
-    std::unique_ptr<VulkanContext> context;
-    std::unique_ptr<Presenter> presenter;
+    std::unique_ptr<vkc::Window> window;
+    std::unique_ptr<vkc::VulkanContext> context;
+    std::unique_ptr<vkc::Presenter> presenter;
     std::unique_ptr<Imgui> imgui;
     std::unique_ptr<ForwardRenderLayout> forwardLayout;
     Scene scene;

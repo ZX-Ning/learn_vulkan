@@ -1,6 +1,9 @@
 #include "Texture.hpp"
 
 #include <utility>
+
+namespace vkc {
+
 Texture::Texture(
     GpuImage image, vk::raii::ImageView view, vk::raii::Sampler sampler
 )
@@ -18,3 +21,5 @@ Texture& Texture::operator=(Texture&& other) noexcept {
     }
     return *this;
 }
+
+}  // namespace vkc

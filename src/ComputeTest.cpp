@@ -20,15 +20,15 @@ int runComputeTest() {
     constexpr auto storageUsage = vk::BufferUsageFlagBits::eStorageBuffer;
     constexpr auto descriptorType = vk::DescriptorType::eStorageBuffer;
 
-    ContextDesc contextDesc{
+    vkc::ContextDesc contextDesc{
         .applicationName = "Vector addition",
         .validation = !IS_RELEASE,
         .device = {
             .queueFlags = vk::QueueFlagBits::eCompute,
-            .requiredCapabilities = {DeviceCapability::Synchronization}
+            .requiredCapabilities = {vkc::DeviceCapability::Synchronization}
         },
     };
-    const VulkanContext context(contextDesc);
+    const vkc::VulkanContext context(contextDesc);
     const auto& device = context.device();
 
     std::vector<float> inputA(elementCount);
@@ -48,11 +48,11 @@ int runComputeTest() {
     const auto bufferC = context.createBuffer({bufferSize, outputUsage});
 
     const std::array declarations{
-        DescriptorBinding{0, descriptorType, computeStage},
-        DescriptorBinding{1, descriptorType, computeStage},
-        DescriptorBinding{2, descriptorType, computeStage},
+        vkc::DescriptorBinding{0, descriptorType, computeStage},
+        vkc::DescriptorBinding{1, descriptorType, computeStage},
+        vkc::DescriptorBinding{2, descriptorType, computeStage},
     };
-    const BindingLayout bindings(device, declarations);
+    const vkc::BindingLayout bindings(device, declarations);
     const auto setLayout = bindings.handle();
     const vk::PushConstantRange pushConstant{
         .stageFlags = computeStage,
@@ -64,8 +64,8 @@ int runComputeTest() {
             .setSetLayouts(setLayout)
             .setPushConstantRanges(pushConstant)
     );
-    const auto spirv = decodeSpirv(readFile("shaders/compute.spv"));
-    const auto pipeline = createComputePipeline(
+    const auto spirv = vkc::decodeSpirv(readFile("shaders/compute.spv"));
+    const auto pipeline = vkc::createComputePipeline(
         device,
         {.layout = *pipelineLayout,
          .shader = {.spirv = spirv, .specialization = {}}}
@@ -73,16 +73,16 @@ int runComputeTest() {
 
     const auto set = bindings.allocate(*context.descriptorPool());
     const std::array bufferBindings{
-        BufferBinding{0, bufferA},
-        BufferBinding{1, bufferB},
-        BufferBinding{2, bufferC},
+        vkc::BufferBinding{0, bufferA},
+        vkc::BufferBinding{1, bufferB},
+        vkc::BufferBinding{2, bufferC},
     };
     bindings.updateBufferBindings(*set, bufferBindings);
 
     const auto inputABytes = asRawBytes(inputA);
     const auto inputBBytes = asRawBytes(inputB);
     {
-        UploadBatch uploads(context.allocator());
+        vkc::UploadBatch uploads(context.allocator());
         context.submitAndWait([&](vk::raii::CommandBuffer& cmd) {
             uploads.upload(cmd, bufferA, inputABytes);
             uploads.upload(cmd, bufferB, inputBBytes);
@@ -107,7 +107,7 @@ int runComputeTest() {
         });
     }
 
-    readBufferSync(
+    vkc::readBufferSync(
         context,
         bufferC,
         {reinterpret_cast<uint8_t*>(output.data()), bufferSize}

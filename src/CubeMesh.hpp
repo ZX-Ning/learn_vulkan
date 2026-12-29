@@ -5,7 +5,7 @@
 #include <glm/glm.hpp>
 #include <vector>
 
-#include "core/vertex.hpp"
+#include "renderer/vertex.hpp"
 
 // AI-Generagted Mesh Data
 // 24 Vertices (4 per face * 6 faces)
