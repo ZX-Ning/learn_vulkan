@@ -6,7 +6,7 @@ includes("src/core")
 includes("src/presentation")
 add_requires("glm", "fastgltf")
 
-option("tests", {default = false, showmenu = true, description = "Enable local integration test targets"})
+option("tests", {default = false, showmenu = true, description = "Enable local unit and integration tests"})
 
 includes("third_party/")
 

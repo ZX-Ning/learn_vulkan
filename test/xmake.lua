@@ -1,0 +1,41 @@
+add_requires("catch2 v3.15.2")
+
+local function test_target(suite)
+    set_default(false)
+    set_kind("binary")
+    set_languages("c++23")
+    set_rundir(os.projectdir())
+    add_includedirs(".")
+    add_files(suite .. "/*.cpp")
+    add_packages("catch2", {components = {"main", "lib"}})
+    add_tests("default", {rundir = os.projectdir()})
+end
+
+target("unit_tests", function()
+    test_target("unit")
+    add_deps("vkcore")
+end)
+
+target("core_tests", function()
+    test_target("core")
+    add_deps("vkcore")
+end)
+
+-- PostProcessPass links the ImGui backend but runs without a window.
+target("renderer_tests", function()
+    test_target("renderer")
+    add_files("../src/renderer/ForwardRenderLayout.cpp", "../src/renderer/PostProcessPass.cpp")
+    add_deps("vkcore", "imgui_vulkan_sdl3")
+    add_packages("glm", "libsdl3")
+    add_defines("GLM_FORCE_DEPTH_ZERO_TO_ONE", "GLM_ENABLE_EXPERIMENTAL")
+end)
+
+target("presentation_tests", function()
+    test_target("presentation")
+    add_files("../src/*.cpp", "../src/assets/*.cpp", "../src/renderer/*.cpp")
+    remove_files("../src/main.cpp")
+    add_deps("vkpresentation", "imgui_vulkan_sdl3", "stb")
+    add_packages("glm", "fastgltf")
+    add_linkorders("fastgltf", "fastgltf_simdutf")
+    add_defines("GLM_FORCE_DEPTH_ZERO_TO_ONE", "GLM_ENABLE_EXPERIMENTAL")
+end)

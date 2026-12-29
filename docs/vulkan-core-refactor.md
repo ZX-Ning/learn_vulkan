@@ -431,7 +431,30 @@ env -u DISPLAY -u WAYLAND_DISPLAY VK_LAYER_VALIDATE_SYNC=1 xmake run learn_vulka
 ```
 
 For a windowed smoke check, launch the default scene, resize the window, and
-close it. Check the validation diagnostics in the terminal. Optional integration
-targets are loaded only when `test/xmake.lua` exists and `--tests=y` is configured.
-`core_tests` also needs `glslangValidator`. Run `xmake run presentation_tests`
-with a working SDL display to check presentation and resize handling.
+close it. Check the validation diagnostics in the terminal.
+
+Local Catch2 targets are available when `test/xmake.lua` exists. Enable them
+with `--tests=y`. Each xmake test runs one suite. Use Catch2 tags to narrow a run.
+
+| Target | Coverage | Runtime requirements |
+| --- | --- | --- |
+| `unit_tests` | Synthetic device capabilities and SPIR-V bytes | CPU only |
+| `core_tests` | Device selection, command slots, transfers, compute pipelines | Vulkan 1.3 and validation layers, no display |
+| `renderer_tests` | Forward pipeline creation and post-process pixel readback | Vulkan with graphics support and validation layers, no display |
+| `presentation_tests` | Acquire, polling, resize, recovery and app shutdown | Vulkan with validation layers and an SDL display |
+
+```sh
+xmake f -m debug --tests=y
+xmake test --output-on-failure 'unit_tests/*'
+xmake test --output-on-failure 'core_tests/*' 'renderer_tests/*'
+VK_LAYER_VALIDATE_SYNC=1 xmake test --output-on-failure  # All four suites
+xmake run core_tests "[command]"
+xmake run unit_tests "[device]"
+VKC_TEST_MODEL=/path/to/model.glb xmake run presentation_tests "[app]"
+```
+
+Tests load precompiled SPIR-V and require no shader compiler. After editing
+`test/shaders/buffer.slang`, run `sh test/shaders/compile.sh` with `slangc`
+on your PATH and keep `buffer.spv` alongside its source.
+
+The app smoke test uses the default scene unless `VKC_TEST_MODEL` is set.
